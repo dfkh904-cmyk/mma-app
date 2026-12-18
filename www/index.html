@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MMA — برنامج سنة</title>
+<meta name="claude:search" content="Arabic mobile web app with a one-year beginner MMA training program, organised in weeks and phases. Dark and light themes. Works like a training planner, similar to a fitness program tracker.">
+<style>
+:root{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{
+  --bg:#0a0e14; --bg2:#121a24; --bg3:#1a2432; --bg4:#0f161f;
+  --text:#e6edf3; --text2:#c9d5e3; --muted:#7d8ea3; --muted2:#5b6b7d;
+  --accent:#4da3ff; --accent2:#2ea86a; --accent3:#f0a04b;
+  --border:#1e2a3a; --border2:#253345; --danger:#f08a8a;
+  --grad:linear-gradient(135deg,#4da3ff,#2ea86a);
+}
+[data-theme="light"]{
+  --bg:#f0f4f8; --bg2:#ffffff; --bg3:#e8eef5; --bg4:#f7fafd;
+  --text:#0f1a2a; --text2:#2a3a4d; --muted:#5a6b7d; --muted2:#8a9bb0;
+  --accent:#2563eb; --accent2:#059669; --accent3:#d97706;
+  --border:#d5e0ec; --border2:#c0d0e0; --danger:#dc2626;
+  --grad:linear-gradient(135deg,#2563eb,#059669);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px;min-height:100vh;transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+header h1{font-size:14px;font-weight:800;letter-spacing:-.2px}
+header p{font-size:10px;color:var(--muted);margin-top:1px}
+main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card h2{font-size:14px;font-weight:800;margin-bottom:4px}
+.sub{font-size:11px;color:var(--muted);line-height:1.6}
+.tag{display:inline-block;font-size:10px;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);padding:4px 10px;border-radius:20px;margin-bottom:10px;font-weight:600}
+.phase{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--bg2)),var(--bg2));border-color:color-mix(in srgb,var(--accent) 25%,var(--border))}
+.day-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.day-nav button{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer;flex-shrink:0}
+.day-nav button:active{transform:scale(.94)}
+.date-info{flex:1;text-align:center}
+.date-info b{display:block;font-size:14px;font-weight:700}
+.date-info span{font-size:11px;color:var(--muted)}
+.date-info span.hl{color:var(--accent);font-weight:700}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px}
+.day-chip{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:7px 2px;text-align:center;cursor:pointer}
+.day-chip:active{transform:scale(.95)}
+.day-chip span{font-size:9px;color:var(--muted);display:block;margin-bottom:2px}
+.day-chip b{font-size:14px;font-weight:700;color:var(--text2);display:block}
+.day-chip.today{background:color-mix(in srgb,var(--accent) 20%,var(--bg4));border-color:var(--accent)}
+.day-chip.today span,.day-chip.today b{color:var(--accent)}
+.day-chip.today b{color:var(--text)}
+.day-chip.viewing{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 12%,transparent)}
+.day-chip.rest span,.day-chip.rest b{color:var(--muted2)}
+.workout-card{padding:0;overflow:hidden}
+.workout-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px}
+.workout-head h2{font-size:15px}
+.workout-head .sub{margin-top:4px}
+.done-btn{width:44px;height:44px;border-radius:50%;border:2px solid var(--border2);background:transparent;color:var(--muted2);font-size:20px;cursor:pointer;flex-shrink:0;display:grid;place-items:center;font-family:inherit}
+.done-btn.on{background:var(--accent2);border-color:var(--accent2);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent2) 35%,transparent)}
+.done-btn:active{transform:scale(.92)}
+.ex-list{padding:0 16px 16px}
+.ex{display:flex;flex-direction:column;gap:6px;padding:11px 0;border-top:1px solid var(--border);cursor:pointer}
+.ex-head{display:flex;align-items:center;gap:8px}
+.ex-num{width:22px;height:22px;border-radius:7px;background:var(--bg3);color:var(--muted);font-size:10px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.ex-name{flex:1;font-size:13px;color:var(--text2);font-weight:500}
+.ex-sets{font-size:11px;color:var(--muted);white-space:nowrap;font-weight:600}
+.ex-vid{background:transparent;border:none;color:var(--accent);font-size:15px;cursor:pointer;padding:2px 4px;flex-shrink:0;text-decoration:none}
+.ex-tip{font-size:11px;color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);padding:8px 10px;border-radius:8px;margin-right:30px;line-height:1.6;display:none}
+.ex.open .ex-tip{display:block;animation:fadeIn .2s}
+.rest-card{text-align:center;padding:24px 16px}
+.rest-icon{font-size:52px;margin-bottom:10px}
+.rest-card h2{font-size:16px;margin-bottom:6px}
+.rest-tips{margin-top:18px;display:flex;flex-direction:column;gap:8px;text-align:right}
+.rest-tip{background:color-mix(in srgb,var(--accent) 6%,transparent);border:1px solid color-mix(in srgb,var(--accent) 15%,transparent);padding:12px 14px;border-radius:12px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:10px}
+.rest-tip .em{font-size:16px}
+.ring-wrap{display:flex;align-items:center;gap:18px;padding:4px 0}
+.ring{position:relative;width:88px;height:88px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p,0)*1%),var(--bg3) 0);display:grid;place-items:center;flex-shrink:0;transition:background .5s}
+.ring::after{content:"";position:absolute;inset:9px;background:var(--bg2);border-radius:50%}
+.ring-val{position:relative;z-index:1;font-size:22px;font-weight:800;color:var(--accent)}
+.ring-val small{font-size:11px;color:var(--muted);font-weight:600}
+.ring-info{flex:1}
+.ring-info b{font-size:13px;display:block;margin-bottom:4px}
+.ring-info span{font-size:11px;color:var(--muted)}
+.week-day{background:var(--bg4);border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:10px}
+.week-day.today{border-color:var(--accent)}
+.week-day.rest{opacity:.65}
+.week-day-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.week-day-head .dn{font-size:12px;font-weight:700}
+.week-day-head .dt{font-size:10px;color:var(--muted)}
+.week-day-head .st{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:700}
+.st.done{background:color-mix(in srgb,var(--accent2) 15%,transparent);color:var(--accent2)}
+.st.rest{background:color-mix(in srgb,var(--muted) 15%,transparent);color:var(--muted)}
+.st.todo{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.week-day-body{margin-top:8px;font-size:11px;color:var(--muted);line-height:1.7}
+.phase-card{position:relative;overflow:hidden}
+.phase-card::before{content:"";position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 15%,transparent),transparent);border-radius:50%}
+.week-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.week-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);font-family:inherit;font-size:11px;padding:8px 9px;border-radius:9px;cursor:pointer;min-width:42px;text-align:center}
+.week-btn:active{transform:scale(.94)}
+.week-btn.cur{background:color-mix(in srgb,var(--accent) 20%,var(--bg3));border-color:var(--accent);color:var(--text)}
+.week-btn.done{background:color-mix(in srgb,var(--accent2) 15%,transparent);border-color:var(--accent2);color:var(--accent2)}
+.week-btn span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+.week-btn.done span{color:var(--accent2)}
+.subnav{display:flex;gap:6px;margin-bottom:12px;background:var(--bg4);padding:5px;border-radius:12px;border:1px solid var(--border)}
+.subnav button{flex:1;background:none;border:none;color:var(--muted);font-family:inherit;font-size:12px;padding:8px;border-radius:8px;cursor:pointer;font-weight:600}
+.subnav button.on{background:var(--bg2);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.timer-box{text-align:center;padding:20px 12px}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:.5px}
+.big{font-size:68px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-3px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.big.rest{background:linear-gradient(135deg,#f0a04b,#e88a3c);-webkit-background-clip:text;background-clip:text}
+.rnd{font-size:13px;color:var(--accent);margin-top:10px;font-weight:600}
+.timer-btns{display:flex;gap:10px;margin-top:18px}
+.timer-btns button{flex:1;padding:15px;border-radius:14px;border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.timer-btns button:active{transform:scale(.96)}
+.btn-go{background:var(--accent2);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--accent2) 30%,transparent)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--border);font-size:13px;gap:10px}
+.set-row:first-child{border-top:none}
+.set-ctrl{display:flex;align-items:center;gap:10px}
+.set-ctrl button{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:32px;height:32px;border-radius:9px;font-size:16px;cursor:pointer;font-family:inherit}
+.set-ctrl span{min-width:60px;text-align:center;font-weight:700;font-size:13px}
+.btn{background:color-mix(in srgb,var(--accent) 20%,var(--bg3));border:1px solid var(--accent);color:var(--accent);padding:12px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-top:8px}
+.btn:active{transform:scale(.97)}
+.btn-danger{background:color-mix(in srgb,var(--danger) 10%,transparent);border-color:var(--danger);color:var(--danger)}
+input[type=date]{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px;border-radius:10px;font-family:inherit;font-size:13px}
+.toggle{position:relative;width:48px;height:26px;background:var(--bg3);border-radius:20px;border:1px solid var(--border2);cursor:pointer;flex-shrink:0}
+.toggle::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;background:var(--muted);border-radius:50%;transition:all .2s}
+.toggle.on{background:var(--accent2);border-color:var(--accent2)}
+.toggle.on::after{background:#fff;right:calc(100% - 22px)}
+/* Heat map */
+.heatmap{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.hm-cell{width:20px;height:20px;border-radius:5px;background:var(--bg3);border:1px solid var(--border)}
+.hm-cell.l1{background:color-mix(in srgb,var(--accent) 25%,var(--bg3));border-color:color-mix(in srgb,var(--accent) 40%,var(--border))}
+.hm-cell.l2{background:color-mix(in srgb,var(--accent) 55%,var(--bg3));border-color:var(--accent)}
+.hm-cell.l3{background:color-mix(in srgb,var(--accent2) 70%,var(--bg3));border-color:var(--accent2)}
+.hm-cell.l4{background:var(--accent2);border-color:var(--accent2)}
+.hm-cell.cur{outline:2px solid var(--accent3);outline-offset:1px}
+.hm-legend{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;color:var(--muted)}
+.hm-legend span{display:flex;align-items:center;gap:4px}
+.hm-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+/* Banner */
+.banner{background:color-mix(in srgb,var(--accent3) 15%,transparent);border:1px solid var(--accent3);color:var(--accent3);padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:12px;display:flex;align-items:center;gap:10px;font-weight:600}
+.banner .em{font-size:18px}
+/* Nutrition */
+.nutr-item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:12px}
+.nutr-item:first-child{border-top:none}
+.nutr-time{font-weight:700;color:var(--accent);min-width:70px;font-size:11px}
+.nutr-what{color:var(--text2);flex:1;line-height:1.5}
+.nutr-macro{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.nutr-macro div{background:var(--bg4);padding:10px;border-radius:10px;text-align:center}
+.nutr-macro b{display:block;font-size:16px;color:var(--accent);font-weight:800}
+.nutr-macro span{font-size:10px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:70;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom));gap:2px}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:10px;font-family:inherit;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;border-radius:10px;font-weight:600}
+nav button .ic{font-size:18px;line-height:1}
+nav button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.note{font-size:11px;color:var(--muted2);line-height:1.9;margin-top:10px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🥊</div>
+  <div>
+    <h1>MMA — برنامج سنة كاملة</h1>
+    <p>52 أسبوع · 6 مراحل · منهج مدربين عالميين</p>
+  </div>
+</header>
+<main id="app"></main>
+<nav>
+  <button data-t="today" class="on"><span class="ic">📅</span>اليوم</button>
+  <button data-t="week"><span class="ic">🗓</span>الأسبوع</button>
+  <button data-t="plan"><span class="ic">🗂</span>الخطة</button>
+  <button data-t="timer"><span class="ic">⏱</span>المؤقت</button>
+  <button data-t="prog"><span class="ic">📊</span>تقدمي</button>
+</nav>
+<style>.btn{background:var(--grad);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}.btn.alt{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}.big{font-size:60px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);margin:8px 0}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}.week-day{cursor:pointer}</style>
+<script>
+// ============ DATA ============
+const PHASES=[
+{n:"المرحلة 1 — بناء القاعدة",from:1,to:8,focus:"الوقفة، الحركة، الجاب-كروس، السبغ، لياقة Zone 2",coaches:"Kavanagh · Zahabi · Kolat"},
+{n:"المرحلة 2 — إدخال المهارات",from:9,to:16,focus:"ركلات، كومبينيشن، كلينش، حرس، هروب من مونت",coaches:"Ludwig · Danaher"},
+{n:"المرحلة 3 — الإسقاط والدفاع",from:17,to:24,focus:"دفاع إسقاط، سيطرة أرضية، سيناريوهات",coaches:"Kolat · Danaher"},
+{n:"المرحلة 4 — الدمج",from:25,to:32,focus:"كومبو كامل، سبارينغ خفيف، كلينش",coaches:"Kavanagh · Zahabi"},
+{n:"المرحلة 5 — الصقل",from:33,to:42,focus:"سبارينغ موضعي، سيناريوهات، تكييف قتالي",coaches:"Ludwig · Kavanagh"},
+{n:"المرحلة 6 — الاختبار",from:43,to:52,focus:"سبارينغ كامل خفيف، محاكاة معسكر، تقييم",coaches:"All Coaches"}];
+
+const NUTRITION=[
+{phase:1,weeks:"1-8",title:"بناء القاعدة",cal:"2200-2500 سعرة",protein:"140غ",carb:"250غ",fat:"70غ",
+meals:[
+{t:"الفطور",w:"شوفان (80غ) + 3 بيضات + موزة + قهوة"},
+{t:"الغداء",w:"دجاج مشوي (200غ) + أرز (150غ) + خضار + زيت زيتون"},
+{t:"سناك",w:"زبادي يوناني + مكسرات (30غ) + عسل"},
+{t:"العشاء",w:"سمك (150غ) + بطاطا حلوة + سلطة كبيرة"}],
+tips:["اشرب 2.5-3 لتر ماء يومياً","البروتين في كل وجبة","كارب معقد قبل التمرين بـ 2 ساعة","نوم 7-9 ساعات"]},
+{phase:2,weeks:"9-16",title:"إدخال المهارات",cal:"2400-2700 سعرة",protein:"150غ",carb:"280غ",fat:"75غ",
+meals:[
+{t:"الفطور",w:"4 بيضات + خبز أسمر + أفوكادو + فاكهة"},
+{t:"الغداء",w:"لحم بقري (180غ) + أرز بني (180غ) + خضار مشوية"},
+{t:"سناك",w:"بروتين شيك + موزة + زبدة فول سوداني"},
+{t:"العشاء",w:"صدر ديك رومي (200غ) + بطاطا + بروكلي"}],
+tips:["زد الكارب في أيام التدريب المكثف","بروتين بعد التمرين بـ 30-60 دقيقة","مغنيسيوم قبل النوم للاستشفاء","قلل السكر المضاف"]},
+{phase:3,weeks:"17-24",title:"الإسقاط والدفاع",cal:"2600-2900 سعرة",protein:"160غ",carb:"320غ",fat:"80غ",
+meals:[
+{t:"الفطور",w:"شوفان + بروتين + مكسرات + توت"},
+{t:"الغداء",w:"دجاج (220غ) + أرز (200غ) + سلطة + زيت زيتون"},
+{t:"سناك",w:"تمر + لوز + قهوة قبل التمرين"},
+{t:"العشاء",w:"سمك سلمون (180غ) + بطاطا + خضار"}],
+tips:["أضف وجبة سائلة إذا فقدت الوزن","كرب عالي في أيام القوة","أوميغا 3 يومياً","فيتامين د 2000IU"]},
+{phase:4,weeks:"25-32",title:"الدمج",cal:"2700-3000 سعرة",protein:"165غ",carb:"340غ",fat:"85غ",
+meals:[
+{t:"الفطور",w:"5 بيضات + شوفان + فاكهة + قهوة"},
+{t:"الغداء",w:"لحم (200غ) + أرز (220غ) + خضار"},
+{t:"سناك",w:"بروتين شيك + موزة + مكسرات"},
+{t:"العشاء",w:"دجاج (220غ) + بطاطا حلوة + سلطة"}],
+tips:["زد الملح قليلاً (3-5غ) للتعويض","شرب إلكتروليتات بعد التعرق","كرب بعد التمرين","نوم 8 ساعات"]},
+{phase:5,weeks:"33-42",title:"الصقل",cal:"2800-3100 سعرة",protein:"170غ",carb:"350غ",fat:"90غ",
+meals:[
+{t:"الفطور",w:"شوفان + 4 بيضات + أفوكادو"},
+{t:"الغداء",w:"لحم بقري (220غ) + أرز (250غ) + خضار"},
+{t:"سناك 1",w:"بروتين شيك + موزة"},
+{t:"سناك 2",w:"زبادي + مكسرات + عسل"},
+{t:"العشاء",w:"سمك (200غ) + بطاطا + سلطة كبيرة"}],
+tips:["وجبات أكثر، كميات أصغر","قبل النوم: كازين","تعويض الكرب بعد التدريب","فيتامين C 1000mg"]},
+{phase:6,weeks:"43-52",title:"الاختبار",cal:"2900-3200 سعرة",protein:"175غ",carb:"360غ",fat:"95غ",
+meals:[
+{t:"الفطور",w:"شوفان + بروتين + فاكهة + قهوة"},
+{t:"الغداء",w:"لحم (250غ) + أرز (250غ) + خضار"},
+{t:"سناك",w:"بروتين + موزة + عسل"},
+{t:"العشاء",w:"دجاج (250غ) + بطاطا + سلطة + زيت زيتون"}],
+tips:["التغذية جزء من التدريب","لا تخف من السعرات في مرحلة الحجم","كرب عالي قبل كل حصة","شرب 3-4 لتر ماء"]}];
+
+const TIPS={
+'جاب':'لكمة مستقيمة سريعة باليد الأمامية — تعود لنفس المكان فوراً للتغطية.',
+'كروس':'لكمة قوية باليد الخلفية — دوران كامل للورك والكتف، القدم الخلفية تدور.',
+'هوك':'لكمة من الجانب بزاوية 90° — الكوع عالٍ، الذراع كالمطرقة.',
+'أبركوت':'لكمة صاعدة — انزل بقرفصاء ثم اصعد بقوة، اليد قريبة من الذقن.',
+'لو كيك':'ركلة الساق — اصطدم بالفخذ أو الساق العلوية للخصم بالجزء العظمي من الساق.',
+'تيب':'ركلة أمامية دفعية — القدم الأمامية تدفع الخصم للخلف لخلق مسافة.',
+'سبغ':'انخفاض سريع لتفادي الإسقاط — الورك منخفض، اليدان لأسفل، الرأس للأمام.',
+'كلينش':'الاشتباك — السيطرة على الرأس والرقبة، الجبهة على الصدر.',
+'بلانك':'جسم مستقيم من الرأس للكعبين — لا تهبط الورك، عضلات البطن مشدودة.',
+'بوربي':'قرفصاء → بلانك → ضغط → قفزة — إيقاع سريع، تنفس منتظم.',
+'قرفصاء':'الركبتان في اتجاه أصابع القدم — صدر مرفوع، هبوط للورك.',
+'ضغط':'جسم مستقيم — انزل حتى الصدر يلامس الأرض تقريباً.',
+'إطالة':'حركات بطيئة مع تنفس عميق — لا ترتد، حافظ على الوضعية 20-30 ثانية.',
+'شرمب':'التبديل — ادفع بالورك للأمام واعكس الاتجاه، التحكم بالوضعية.',
+'مرور الحرس':'مرور الحرس — ادفع الساق باليد، حرك الورك للجانب للخروج من الحرس.',
+'كاونتر':'الكاونتر — ضربة مضادة بعد تفادي ضربة الخصم.',
+'السيطرة':'السيطرة الأرضية — وزنك فوق الخصم، ركبتان متباعدتان للتوازن.',
+'الهروب':'الهروب — حركة دفاعية للخروج من وضعية سيئة.',
+'جري':'اجرِ بوتيرة تستطيع التحدث خلالها (Zone 2) — 60-70% من أقصى نبض.',
+'نط حبل':'حبل قصير — القفز بخفة على مشط القدم، الركبتان مرنتان.',
+'رولينغ':'رولينغ — تمرين أرضي بمقاومة خفيفة، 40% قوة.',
+'سبارينغ':'سبارينغ — قتال تدريبي بقوة محددة (30-50% للمبتدئين). لمس خفيف.'};
+
+const getTip=name=>{for(const k in TIPS)if(name.includes(k))return TIPS[k];return null;};
+const videoLink=name=>'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' mma tutorial');
+
+const WEEKS=[
+[1,"الوقفة والحركة والجاب — إعداد الجسم",
+[["لياقة Zone 2",[["جري خفيف (تتكلم أثناءه)","20 د"],["بلانك","3×30 ث"],["إطالة","5 د"]]],
+ ["الوقفة",[["تسخين نط حبل","5 د"],["وقفة أورثوذكس 60/40","3×2 د"],["خطوة أمام/خلف","3×2 د"],["جاب على الكيس","3×2 د"]]],
+ ["السبغ",[["تسخين","5 د"],["سبغ بطيء","3×8"],["بوربي بطيء","3×6"],["إطالة","5 د"]]],
+ ["مراجعة",[["مراجعة الوقفة","10 د"],["جاب-كروس","4×2 د"],["إطالة","5 د"]]]]],
+];
+(function(){
+const A=["لياقة Zone 2",["جري خفيف (تتكلم أثناءه)|% د","بلانك|3×$ ث","قرفصاء|3×12","إطالة|5 د"]];
+const SESS=[
+[A,["الوقفة",["تسخين نط حبل|5 د","وقفة وحركة|#×2 د","جاب على الكيس|#×2 د","كروس على الكيس|#×2 د"]],["السبغ",["تسخين|5 د","سبغ بطيء|3×8","بوربي بطيء|3×6","إطالة|5 د"]],["مراجعة",["مراجعة الوقفة|10 د","جاب-كروس|#×2 د","إطالة|5 د"]]],
+[A,["ركلات",["تسخين نط حبل|5 د","لو كيك|#×2 د","تيب|#×2 د","كومبو جاب-كروس-هوك|#×2 د"]],["كلينش والحرس",["تسخين|5 د","كلينش|#×2 د","مرور الحرس|#×2 د","الهروب من مونت|#×2 د"]],["مراجعة",["بوربي|3×8","أبركوت|#×2 د","إطالة|5 د"]]],
+[A,["دفاع الإسقاط",["تسخين|5 د","سبغ|3×10","دفاع إسقاط مع شريك|#×2 د","كلينش|#×2 د"]],["السيطرة الأرضية",["رولينغ|#×3 د","السيطرة من الأعلى|#×2 د","الهروب|#×2 د"]],["سيناريوهات",["سيناريو وقوف إلى أرض|#×3 د","كاونتر|#×2 د","إطالة|5 د"]]],
+[A,["كومبو كامل",["نط حبل|5 د","كومبو جاب-كروس-هوك-لو كيك|#×3 د","كاونتر|#×2 د"]],["سبارينغ خفيف",["سبارينغ خفيف (لمس)|#×2 د","كلينش|#×2 د","إطالة|5 د"]],["أرضي",["رولينغ|#×3 د","مرور الحرس|#×2 د","الهروب|#×2 د"]]],
+[A,["سبارينغ موضعي",["سبارينغ موضعي|#×3 د","كاونتر|#×2 د","كلينش|#×2 د"]],["سيناريوهات",["سيناريو دفاع إسقاط|#×3 د","السيطرة|#×2 د","الهروب|#×2 د"]],["تكييف قتالي",["بوربي|4×10","نط حبل|10 د","بلانك|3×$ ث","إطالة|5 د"]]],
+[A,["سبارينغ كامل خفيف",["سبارينغ|#×3 د","كلينش|#×2 د","كاونتر|#×2 د"]],["محاكاة معسكر",["نط حبل|10 د","كومبو كامل|#×3 د","رولينغ|#×3 د","جري|% د"]],["تقييم",["سبارينغ تقييم|3×3 د","مراجعة الأخطاء|15 د","إطالة|10 د"]]]
+];
+const ph=w=>PHASES.findIndex(p=>w>=p.from&&w<=p.to);
+for(let w=2;w<=52;w++){const p=ph(w),f=PHASES[p].from,r=Math.min(5,3+Math.floor((w-f)/3)),m=Math.min(40,20+(w-f)),s=Math.min(60,30+(w-f)*3);
+WEEKS.push([w,"أسبوع "+w+" — "+PHASES[p].n.split("— ")[1],SESS[p].map(x=>[x[0],x[1].map(e=>{const a=e.split("|");return [a[0],a[1].replace("#",r).replace("%",m).replace("$",s)]})])]);}
+
+let S={w:1,d:0,tab:"today",done:{},conf:false};
+try{const x=JSON.parse(localStorage.getItem("mma_s")||"null");if(x){S.w=x.w||1;S.d=x.d||0;S.done=x.done||{};}}catch(e){}
+const save=()=>{try{localStorage.setItem("mma_s",JSON.stringify({w:S.w,d:S.d,done:S.done}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const cnt=(w,d)=>{const ex=WEEKS[w-1][2][d][1];let n=0;ex.forEach((e,i)=>{if(S.done[w+"-"+d+"-"+i])n++});return [n,ex.length]};
+const wkNav=()=>'<div class="day-nav"><button data-a="wk" data-v="-1">›</button><div class="date-info"><b>الأسبوع '+S.w+'</b><span>من 52</span></div><button data-a="wk" data-v="1">‹</button></div>';
+
+function vToday(){const wk=WEEKS[S.w-1],p=PHASES[ph(S.w)],s=wk[2][S.d],c=cnt(S.w,S.d);
+let h='<div class="card phase"><span class="tag">'+p.n+'</span><h2>'+wk[1]+'</h2><div class="sub">'+p.focus+'<br>'+p.coaches+'</div></div>'+wkNav();
+h+='<div class="week-strip" style="grid-template-columns:repeat(4,1fr)">';
+wk[2].forEach((x,i)=>{const q=cnt(S.w,i);h+='<div class="day-chip'+(i==S.d?' viewing':'')+'" data-a="day" data-v="'+i+'"><span>جلسة '+(q[0]==q[1]?'✓':'')+'</span><b>'+(i+1)+'</b></div>'});
+h+='</div><div class="card workout-card"><div class="workout-head"><div><h2>'+s[0]+'</h2><div class="sub">'+c[0]+' من '+c[1]+' تمارين</div></div><button class="done-btn'+(c[0]==c[1]?' on':'')+'" data-a="all">✓</button></div><div class="ex-list">';
+s[1].forEach((e,i)=>{const d=S.done[S.w+"-"+S.d+"-"+i];
+h+='<div class="ex" data-a="open"><div class="ex-head"><span class="ex-num" data-a="chk" data-v="'+i+'"'+(d?' style="background:var(--accent2);color:#fff"':'')+'>'+(d?'✓':i+1)+'</span><span class="ex-name"'+(d?' style="text-decoration:line-through;opacity:.6"':'')+'>'+e[0]+'</span><span class="ex-sets">'+e[1]+'</span><a class="ex-vid" href="'+videoLink(e[0])+'" target="_blank" rel="noopener">▶</a></div><div class="ex-tip">'+(getTip(e[0])||"حافظ على التنفس المنتظم والتحكم بالحركة، والجودة قبل السرعة.")+'</div></div>'});
+return h+'</div></div>'}
+
+function vWeek(){const wk=WEEKS[S.w-1];let h=wkNav()+'<div class="card phase"><h2>'+wk[1]+'</h2></div>';
+wk[2].forEach((x,i)=>{const q=cnt(S.w,i);h+='<div class="week-day" data-a="go" data-v="'+i+'"><b>جلسة '+(i+1)+' — '+x[0]+'</b> <span class="sub">'+q[0]+'/'+q[1]+'</span><div class="sub" style="margin-top:6px">'+x[1].map(e=>e[0]+' ('+e[1]+')').join('، ')+'</div></div>'});
+return h}
+
+function vPlan(){let h="";PHASES.forEach((p,i)=>{h+='<div class="card'+(i==ph(S.w)?' phase':'')+'"><span class="tag">أسابيع '+p.from+'–'+p.to+'</span><h2>'+p.n+'</h2><div class="sub">'+p.focus+'<br>'+p.coaches+'</div><button class="btn alt" style="margin-top:10px" data-a="gw" data-v="'+p.from+'">افتح الأسبوع '+p.from+'</button></div>'});
+const n=NUTRITION[ph(S.w)];
+h+='<div class="card"><span class="tag">التغذية — '+n.title+'</span><h2>'+n.cal+'</h2><div class="sub">بروتين '+n.protein+' · كارب '+n.carb+' · دهون '+n.fat+'</div><div class="sub" style="margin-top:10px;line-height:2">'+n.meals.map(m=>'<b>'+m.t+':</b> '+m.w).join('<br>')+'</div><div class="sub" style="margin-top:10px">'+n.tips.map(t=>'• '+t).join('<br>')+'</div></div>';
+return h}
+
+let T={work:3,rest:60,rounds:5,mode:"idle",left:180,r:1,run:false,iv:null};
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(()=>o.stop(),300)}catch(e){}try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
+function paint(){const a=$("tt"),b=$("tl");if(a)a.textContent=fmt(T.left);if(b)b.textContent=T.mode=="idle"?"جاهز":(T.mode=="work"?"قتال — جولة "+T.r+" من "+T.rounds:"راحة")}
+function tick(){T.left--;if(T.left<=0){beep();if(T.mode=="work"){if(T.r>=T.rounds){T.mode="idle";T.run=false;clearInterval(T.iv);T.left=T.work*60;T.r=1;render();return}T.mode="rest";T.left=T.rest}else{T.mode="work";T.r++;T.left=T.work*60}}paint()}
+function vTimer(){return '<div class="card" style="text-align:center"><div class="sub" id="tl"></div><div class="big" id="tt"></div><div class="row" style="justify-content:center"><button class="btn" data-a="tgo">'+(T.run?'إيقاف مؤقت':'ابدأ')+'</button><button class="btn alt" data-a="trs">إعادة</button></div></div>'+
+[["work","مدة الجولة (دقائق)",1],["rest","الراحة (ثواني)",15],["rounds","عدد الجولات",1]].map(x=>'<div class="card"><div class="row"><b style="font-size:13px">'+x[1]+'</b><span><button class="btn alt" data-a="cfg" data-k="'+x[0]+'" data-v="-'+x[2]+'">−</button> <b style="display:inline-block;min-width:36px;text-align:center">'+T[x[0]]+'</b> <button class="btn alt" data-a="cfg" data-k="'+x[0]+'" data-v="'+x[2]+'">+</button></span></div></div>').join("")}
+
+function vProg(){let done=0,tot=0,ex=0;WEEKS.forEach((wk,wi)=>wk[2].forEach((x,d)=>{const c=cnt(wi+1,d);tot++;ex+=c[0];if(c[0]==c[1])done++}));const pc=Math.round(done/tot*100);
+return '<div class="card"><h2>تقدمك الكلي</h2><div class="ring-wrap"><div class="ring" style="--p:'+pc+'"><div class="ring-val">'+pc+'<small>%</small></div></div><div class="ring-info"><b>'+done+' من '+tot+' جلسة</b><span>تمارين منجزة: '+ex+'<br>الأسبوع الحالي: '+S.w+' من 52</span></div></div></div><div class="card"><button class="btn alt" data-a="rst">'+(S.conf?'اضغط مرة ثانية لحذف كل التقدم':'مسح التقدم')+'</button></div>'}
+
+function render(){S.conf=S.conf&&S.tab=="prog";$("app").innerHTML=({today:vToday,week:vWeek,plan:vPlan,timer:vTimer,prog:vProg})[S.tab]();if(S.tab=="timer")paint()}
+document.addEventListener("click",e=>{const t=e.target;
+const nb=t.closest&&t.closest("nav button");if(nb){S.tab=nb.dataset.t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===nb));render();window.scrollTo(0,0);return}
+if(t.closest&&t.closest("a"))return;
+const el=t.closest&&t.closest("[data-a]");if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+if(a=="open"){el.classList.toggle("open");return}
+if(a=="chk"){const k=S.w+"-"+S.d+"-"+v;S.done[k]?delete S.done[k]:S.done[k]=1}
+else if(a=="all"){const c=cnt(S.w,S.d),all=c[0]==c[1];WEEKS[S.w-1][2][S.d][1].forEach((x,i)=>{const k=S.w+"-"+S.d+"-"+i;all?delete S.done[k]:S.done[k]=1})}
+else if(a=="day")S.d=+v;
+else if(a=="go"){S.d=+v;S.tab="today";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t=="today"))}
+else if(a=="gw"){S.w=+v;S.d=0;S.tab="today";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t=="today"))}
+else if(a=="wk"){S.w=Math.max(1,Math.min(52,S.w+ +v));S.d=0}
+else if(a=="tgo"){if(T.run){T.run=false;clearInterval(T.iv)}else{if(T.mode=="idle"){T.mode="work";T.left=T.work*60;T.r=1}T.run=true;T.iv=setInterval(tick,1000)}}
+else if(a=="trs"){T.run=false;clearInterval(T.iv);T.mode="idle";T.r=1;T.left=T.work*60}
+else if(a=="cfg"){if(T.run||T.mode!="idle")return;const k=el.dataset.k,lim={work:[1,10],rest:[15,180],rounds:[1,12]}[k];T[k]=Math.max(lim[0],Math.min(lim[1],T[k]+ +v));T.left=T.work*60}
+else if(a=="rst"){if(S.conf){S.done={};S.w=1;S.d=0;S.conf=false}else{S.conf=true;render();return}}
+save();render()});
+render();
+})();
+</script>
+</body>
+</html>
